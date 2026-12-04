@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose an improvement and describe the problem it would solve.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic examples. Never share personal data, secrets, confidential logs, or API keys. Do not attach real Codex logs, authentication files, full configuration files, or backups.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and users affected
+      description: Describe the workflow, who is affected, and what the current behavior makes difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Identify any agent, orchestration mode, named profile, installation script, or documentation affected. State the smallest change that would solve the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and alternatives
+      description: Describe implications for Codex Desktop, the CLI, existing settings, and rollback where relevant. Include simpler alternatives considered.
+  - type: textarea
+    id: validation
+    attributes:
+      label: Success criteria and cost
+      description: Describe how to verify the result locally. Note expected effects on performance, delegation, tokens, or credits, and identify any assumptions. A paid benchmark is optional.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I checked this request and its attachments for personal data, secrets, confidential logs, and API keys.
+          required: true

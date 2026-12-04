@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a reproducible problem with DevExpert-Codex.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never share personal data, secrets, confidential logs, or API keys. Use synthetic data and sanitized error summaries. Do not attach real Codex logs, authentication files, full configuration files, or backups. Report security issues through the private process in SECURITY.md.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Agent or orchestration guidance
+        - Codex compatibility or named profile
+        - Installation, audit, or restoration script
+        - Performance or credit usage
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and environment
+      description: Include the DevExpert version or commit, Codex version and client, operating system, and PowerShell version when relevant. Say whether the named profile was active. Omit account details and local paths.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Give steps using a disposable Codex home and synthetic inputs. Include the affected script or agent name and relevant flags.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Explain what should happen, what happened, and whether the problem is consistent. Provide a sanitized error summary if useful.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Performance or usage evidence
+      description: If relevant, state the model, reasoning effort, delegation count, time, and baseline. Report measured credits, included allowance, and token counts separately. Label estimates and unknowns. Existing evidence is sufficient.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I checked this report and its attachments for personal data, secrets, confidential logs, and API keys.
+          required: true

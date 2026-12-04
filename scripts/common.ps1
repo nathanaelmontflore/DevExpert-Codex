@@ -90,8 +90,59 @@ function Get-DevPackage {
     return $package
 }
 
+function Resolve-DevCodex([string]$CodexPath) {
+    if ($CodexPath) {
+        $explicit = [IO.Path]::GetFullPath($CodexPath)
+        if (![IO.File]::Exists($explicit) -or [IO.Path]::GetExtension($explicit) -ne '.exe') {
+            throw 'CodexPath must point to an existing Windows executable.'
+        }
+        return $explicit
+    }
+
+    $runtime = if ($env:LOCALAPPDATA) {
+        Join-Path $env:LOCALAPPDATA 'OpenAI/Codex/bin'
+    }
+    $candidates = @(
+        foreach ($process in Get-Process -Name codex,ChatGPT -ErrorAction SilentlyContinue) {
+            $path = $process.Path
+            if (!$path) { continue }
+            if ($process.ProcessName -eq 'codex' -and (
+                ($runtime -and $path.StartsWith($runtime + [IO.Path]::DirectorySeparatorChar,
+                    [StringComparison]::OrdinalIgnoreCase)) -or $path -match '[\\/]WindowsApps[\\/]OpenAI\.Codex_')) {
+                $path
+            }
+        }
+        if ($runtime -and [IO.Directory]::Exists($runtime)) {
+            Get-ChildItem -LiteralPath $runtime -Directory |
+                ForEach-Object { Get-Item -LiteralPath (Join-Path $_.FullName 'codex.exe') -ErrorAction SilentlyContinue } |
+                Sort-Object LastWriteTimeUtc -Descending |
+                ForEach-Object FullName
+        }
+        $onPath = Get-Command codex.exe -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($onPath) { $onPath.Source }
+        foreach ($process in Get-Process -Name ChatGPT -ErrorAction SilentlyContinue) {
+            if ($process.Path -match '[\\/]WindowsApps[\\/]OpenAI\.Codex_') {
+                $desktop = Split-Path -Parent $process.Path
+                Join-Path $desktop 'resources/codex.exe'
+                Join-Path $desktop 'resources/app.asar.unpacked/resources/codex.exe'
+            }
+        }
+    )
+    $resolved = $candidates | Where-Object { [IO.File]::Exists($_) } | Select-Object -First 1
+    if (!$resolved) { throw 'Codex executable not found. Open Codex Desktop or pass -CodexPath.' }
+    return $resolved
+}
+
+function Get-DevPromptContext([string]$CodexPath, [string[]]$ProfileArgs) {
+    $lines = & $CodexPath @ProfileArgs debug prompt-input 'DevExpert compatibility check' 2>$null
+    if ($LASTEXITCODE -ne 0) { throw 'Codex could not prepare the requested runtime context.' }
+    $parsed = ($lines -join "`n") | ConvertFrom-Json -Depth 100
+    return ($parsed | ConvertTo-Json -Depth 100 -Compress)
+}
+
 function Test-DevCompatibility([hashtable]$Package, [string]$CodexPath) {
-    if (!$CodexPath) { $CodexPath = (Get-Command codex -CommandType Application).Source }
+    $CodexPath = Resolve-DevCodex $CodexPath
     $testHome = [IO.Directory]::CreateTempSubdirectory('devexpert-codex-').FullName
     $oldHome = $env:CODEX_HOME
     try {
@@ -104,18 +155,34 @@ function Test-DevCompatibility([hashtable]$Package, [string]$CodexPath) {
             Write-DevFile (Join-Path $testHome $relative) $Package[$relative] $null
         }
         $guidance = if ($Package.ContainsKey('guidance')) { $Package.guidance } else { $Package['AGENTS.md'] }
-        Write-DevFile (Join-Path $testHome 'AGENTS.md') $guidance $null
+        $guidePath = Join-Path $testHome 'AGENTS.md'
+        Write-DevFile $guidePath $Package['AGENTS.md'] $null
         Push-Location -LiteralPath $testHome
         try {
             & $CodexPath app-server --strict-config --print-startup-config 2>$null | Out-Null
             if ($LASTEXITCODE -ne 0) { throw 'Codex rejected the example schema in strict mode.' }
-            $lines = & $CodexPath debug prompt-input 'DevExpert compatibility check' 2>$null
-            if ($LASTEXITCODE -ne 0) { throw 'Codex could not enumerate the installed guidance and agents.' }
-            $parsed = ($lines -join "`n") | ConvertFrom-Json -Depth 100
-            $loaded = $parsed | ConvertTo-Json -Depth 100 -Compress
+            Write-DevFile (Join-Path $testHome $script:Profile) $Package[$script:Profile] $null
+            $base = 'model = "gpt-6-luna"' + "`n" + 'model_reasoning_effort = "low"' +
+                "`n[agents]`nenabled = false`n"
+            $previous = Get-DevHash $Package[$script:Profile]
+            Write-DevFile (Join-Path $testHome 'config.toml') ($script:Utf8.GetBytes($base)) $previous
+            $inactive = Get-DevPromptContext $CodexPath @()
+            $loaded = Get-DevPromptContext $CodexPath @('--profile', 'devexpert-plus')
+            if ($inactive.Contains('spawn_agent') -or !$loaded.Contains('spawn_agent')) {
+                throw 'The named profile did not enable delegation over the disabled base configuration.'
+            }
             $firstLine = ($script:Utf8.GetString($guidance).TrimStart() -split '\r?\n' |
                 Where-Object { $_ -eq '## DevExpert V1.1 Plus' } | Select-Object -First 1)
-            if (!$firstLine -or !$loaded.Contains($firstLine)) { throw 'DevExpert guidance is absent from the model context.' }
+            if (!$firstLine -or !$loaded.Contains($firstLine) -or !$inactive.Contains($firstLine)) {
+                throw 'DevExpert guidance is absent from a runtime context.'
+            }
+            if ($Package.ContainsKey('guidance')) {
+                Write-DevFile $guidePath $guidance (Get-DevHash $Package['AGENTS.md'])
+                $combined = Get-DevPromptContext $CodexPath @('--profile', 'devexpert-plus')
+                if (!$combined.Contains($script:End)) {
+                    throw 'The combined guidance was truncated before the end of the DevExpert block.'
+                }
+            }
             foreach ($name in $script:Names) {
                 if ($loaded -notmatch ('(?:^|[^\w-]|\\n)' + [regex]::Escape($name) + '(?![\w-])')) {
                     throw "Role not exposed by Codex: $name"

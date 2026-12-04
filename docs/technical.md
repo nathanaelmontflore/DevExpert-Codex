@@ -15,7 +15,11 @@ The PowerShell scripts target Windows and use the existing Codex executable. The
 
 ## Validation and recovery
 
-`audit.ps1` checks the package locally using an isolated temporary Codex home. It runs the native strict startup parser and inspects the model-visible input. No model turn is started. This validates the exported schema and discovery. Check the actual account for model access and the target session for effective settings. For isolated tests, pass an explicit disposable `-CodexHome`.
+`audit.ps1` checks the standalone schema and activates the installed-by-name profile in an isolated Codex home. Its base file disables agents. A run without the named profile keeps delegation disabled and still loads the instructions. A run with `--profile devexpert-plus` must expose delegation and the twelve roles. The installer also checks that the end marker of combined guidance reaches the runtime. No model turn is started. This checks native profile selection, effective agent enablement and role discovery. Model availability, billing, Desktop profile selection and live subagent execution require separate evidence.
+
+On Windows, automatic discovery checks the running desktop runtime, the local OpenAI Codex executable cache, PATH, and known packaged candidates of the running Desktop app. Explicit `-CodexPath` takes precedence. Some WindowsApps executables cannot be launched from a terminal. Use the existing local desktop runtime in that case. No application files are changed by discovery.
+
+Run `audit.ps1 -RequireGit` from a checkout for release preparation to require the Git privacy checks. `privacy.ps1` also runs independently. It scans every tracked path and its worktree and index contents, along with author and committer fields and messages of all locally reachable commits. It fails on findings without printing their content. Files over 2 MiB, non-regular index entries and non-noreply commit addresses require manual review. This pattern-based check cannot certify the absence of all private content or verify historical blob contents that are no longer in the index.
 
 The installer refuses collisions and records SHA-256 hashes for each known file before publishing changes. Existing instructions, including their encoding and line endings, are retained as a byte prefix and saved separately. Each individual write is atomic. An interrupted multi-file operation may leave a mixture of original and installed files. The recovery record is created before the first managed write. Run the uninstaller in preview, then with `-Apply` to restore files that match either saved state. Backups and restoration records are retained.
 
@@ -30,5 +34,10 @@ The scripts reject reparse points along managed paths. A lock coordinates DevExp
 - **Terra, medium** for routine DevOps, SEO and interface work.
 - **Luna, medium** for targeted tests.
 - Native `explorer` and `worker` remain available. Audit read-only behavior is guidance and uses the session’s permissions.
+- Architect, reviewer and security are always read-only by role. Other profiles may implement only within an explicitly authorized non-audit assignment. A file assignment does not lift audit read-only guidance or sandbox restrictions.
+
+## Localization
+
+The current release ships one French instruction block and one file per role. An English edition could offer an install-time language choice and write exactly one instruction block and one file for each role. Matching role names, models and efforts would come from the same structured manifest, with only descriptions and instructions translated. Stable markers would permit a reviewed language change without appending a second block. Both languages should have the same limits and validation criteria, with a parity check in release tests. The installer would load only the selected locale; duplicating both languages in the model context would increase input and complicate updates.
 
 See the [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) and [custom agent guide](https://learn.chatgpt.com/docs/agent-configuration/subagents).

@@ -19,7 +19,13 @@ pwsh -NoProfile -File ./scripts/install.ps1 -Apply
 codex --profile devexpert-plus
 ```
 
-The installer previews by default. Apply adds a marked block to global `AGENTS.md`, installs the agents and adds `devexpert-plus.config.toml`. Existing matching agent files, the named profile or an active global instructions override cause the installer to stop. It backs up existing instructions before editing them. Your existing `config.toml` is preserved. If the desktop client offers no named profile selector, choose GPT-6.2 Sol with medium effort and Standard speed manually. The two-thread native limit applies when the profile is active or when your own config sets it.
+The installer previews by default. Apply adds a marked block to global `AGENTS.md`, installs the agents and adds `devexpert-plus.config.toml`. Existing matching agent files, the named profile or an active global instructions override cause the installer to stop. It backs up existing instructions before editing them. Your existing `config.toml` is preserved.
+
+### Using Codex Desktop on Windows
+
+Run the installer from PowerShell 7.4. It looks for the running desktop runtime and local codex.exe first, then PATH and packaged candidates. If automatic detection cannot use your app installation, open Codex Desktop or pass the absolute path to its existing codex.exe with -CodexPath. No separate CLI is needed.
+
+After installation, open a new chat. The global instructions and twelve role files are installed and discoverable independently of the named profile. An existing setting can still disable delegation. If your desktop interface has no profile selector, choose GPT-6.2 Sol with medium effort and Standard speed for the chat. The profile’s two-thread cap and subagent defaults only take effect when the profile is selected or when you set them separately in your own Codex config. The instructions still guide delegation in the chat.
 
 ```powershell
 pwsh -NoProfile -File ./scripts/uninstall.ps1
@@ -30,8 +36,30 @@ Uninstall restores the saved instructions and removes matching installed files. 
 
 ## How it works
 
-FAST uses zero subagents. STANDARD allows one, EXPERT allows two, and CRITICAL requires approval before a third. The four modes and the Context Optimizer, Quality Validator, Model Cost Guard and Execution Guard are behavioral instructions. Codex enforces the active profile’s concurrent thread limit independently.
+| Mode | Delegation | Benefit |
+|---|---|---|
+| FAST | 0 | Finish simple, low-risk work directly. |
+| STANDARD | At most 1 per task | Add focused expertise when it helps typical fixes. |
+| EXPERT | At most 2 per task | Divide independent work and separate implementation from review. |
+| CRITICAL | Approval before the third | Add review for higher-risk work and retain oversight. |
 
-The profile defaults to Sol at medium effort. Specialists use Sol, Terra or Luna with role-specific settings. The guidance asks permission before agent-initiated use of Astra or extra-high effort. It cannot change the active desktop model by itself or enforce a hard cost ceiling.
+| Agent | Contribution | Model · effort |
+|---|---|---|
+| `architect` | Structural design and trade-offs | Sol · high |
+| `reviewer` | Independent review and regression risks | Sol · medium |
+| `security` | Defensive authentication, authorization and secret review | Sol · high |
+| `tester` | Targeted functional and regression tests | Luna · medium |
+| `database` | SQL, migrations and data integrity | Sol · medium |
+| `seo` | Search visibility, discovery and indexing | Terra · medium |
+| `mathematics` | Proofs, statistics and Lean | Sol · high |
+| `trading` | Backtest validation, bias and simulated risk | Sol · medium |
+| `performance` | Bottlenecks and comparable measurements | Sol · medium |
+| `machine_learning` | Training, inference and evaluation | Sol · medium |
+| `devops` | Routine GitHub, Cloudflare and delivery work | Terra · medium |
+| `ui` | Usability, responsive behavior and accessibility | Terra · medium |
+
+The distributed guidance is French. The [localization plan](docs/technical.md#localization) describes how an English edition could substitute one language at install time.
+
+The guidance asks permission before agent-initiated use of Astra or extra-high effort. It cannot change the active desktop model by itself or enforce a hard cost ceiling.
 
 No credit savings are claimed. [Reproducible benchmarks](benchmarks/README.md) separate quality, elapsed time, token use, subscription allowance and charged credits. Run them only with a budget and authorization.

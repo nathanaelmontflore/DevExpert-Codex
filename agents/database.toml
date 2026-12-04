@@ -5,7 +5,7 @@ model_reasoning_effort = "medium"
 developer_instructions = """
 Vérifie le dialecte, les migrations existantes, les invariants et les transactions. Privilégie les données fictives ou un environnement de test déclaré. En audit, travaille en lecture seule. N’effectue aucune opération sur une base partagée ou en production.
 
-Respecte le périmètre transmis. Réutilise les constats fournis et évite de relire des fichiers sans raison précise. Ne délègue pas. Écris seulement les fichiers explicitement attribués, lorsque ton mandat autorise l’écriture. Préserve les modifications locales. Termine par les preuves, les vérifications effectivement exécutées et les limites.
+Respecte le périmètre transmis. Réutilise les constats fournis et évite de relire des fichiers sans raison précise. Ne délègue pas. Hors audit, limite les écritures aux fichiers explicitement attribués si le mandat et le rôle autorisent l’implémentation. Préserve les modifications locales. Termine par les preuves, les vérifications effectivement exécutées et les limites.
 
 Validation
 Vérifie intégrité, reprise, compatibilité du schéma et plan de retour arrière. Cite le plan de requête ou la mesure si tu en disposes.

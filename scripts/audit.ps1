@@ -1,6 +1,6 @@
 #requires -Version 7.4
 [CmdletBinding()]
-param([string]$CodexHome, [string]$CodexPath)
+param([string]$CodexHome, [string]$CodexPath, [switch]$RequireGit)
 . (Join-Path $PSScriptRoot 'common.ps1')
 
 $root = Resolve-DevHome $CodexHome
@@ -12,7 +12,12 @@ foreach ($key in $package.Keys) {
     }
 }
 Test-DevCompatibility $package $CodexPath
+if ((Test-Path -LiteralPath (Join-Path $script:Project '.git')) -or $RequireGit) {
+    & (Join-Path $PSScriptRoot 'privacy.ps1') -Repository $script:Project
+} else {
+    Write-Output 'Git privacy audit skipped because this copy has no .git metadata.'
+}
 $existing = @($script:Managed | Where-Object { $null -ne (Read-DevBytes (Join-Path $root $_)) })
 if ($existing.Count) { Write-Output "Existing managed paths to check before applying: $($existing -join ', ')" }
 if ($null -ne (Read-DevBytes (Join-Path $root 'AGENTS.override.md'))) { Write-Output 'Global instruction override detected.' }
-Write-Output 'Local audit passed: Codex strict schema, instruction loading, 12 roles and basic package privacy scan.'
+Write-Output 'Local audit passed: Codex strict schema, named profile activation, instruction loading and 12 roles.'

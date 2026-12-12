@@ -172,7 +172,7 @@ function Test-DevCompatibility([hashtable]$Package, [string]$CodexPath) {
                 throw 'The named profile did not enable delegation over the disabled base configuration.'
             }
             $firstLine = ($script:Utf8.GetString($guidance).TrimStart() -split '\r?\n' |
-                Where-Object { $_ -eq '## DevExpert V1.1 Plus' } | Select-Object -First 1)
+                Where-Object { $_ -eq '## DevExpert V1.2 Plus' } | Select-Object -First 1)
             if (!$firstLine -or !$loaded.Contains($firstLine) -or !$inactive.Contains($firstLine)) {
                 throw 'DevExpert guidance is absent from a runtime context.'
             }

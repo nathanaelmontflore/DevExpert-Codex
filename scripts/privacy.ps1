@@ -59,7 +59,9 @@ if (($fields.Length - 1) % 6 -ne 0) { throw 'Unexpected commit metadata format.'
 $count = 0
 for ($j = 0; $j -lt $fields.Length - 1; $j += 6) {
     $count++
-    if ($fields[$j + 2] -notmatch $noreply -or $fields[$j + 4] -notmatch $noreply) {
+    $committerIsGitHub = $fields[$j + 3] -ceq 'GitHub' -and
+        $fields[$j + 4] -ceq ('noreply' + [char]64 + 'github.com')
+    if ($fields[$j + 2] -notmatch $noreply -or ($fields[$j + 4] -notmatch $noreply -and !$committerIsGitHub)) {
         throw "Commit $count has an author or committer email outside GitHub noreply. Values omitted."
     }
     foreach ($offset in @(1, 3, 5)) {

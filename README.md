@@ -1,8 +1,8 @@
-# DevExpert-Codex v1.1.0
+# DevExpert-Codex v1.2.0
 
 [Lire en français](README.fr.md)
 
-DevExpert-Codex is an independent, unofficial configuration for OpenAI Codex. It packages the DevExpert V1.1 Plus guidance, twelve specialist profiles and a separate Codex configuration profile. The guidance favors direct work, bounded delegation, targeted context and validation that matches the actual task.
+DevExpert-Codex is an independent, unofficial configuration for OpenAI Codex. It packages the DevExpert V1.2 Plus guidance, twelve specialist profiles and a separate Codex configuration profile. The guidance favors direct work, bounded delegation, targeted context and validation that matches the actual task.
 
 ## Requirements
 
@@ -33,6 +33,8 @@ pwsh -NoProfile -File ./scripts/uninstall.ps1 -Apply
 ```
 
 Uninstall restores the saved instructions and removes matching installed files. If tracked files were edited after installation, it stops so you can preserve and merge those edits. See the [technical and recovery guide](docs/technical.md).
+
+To upgrade an installation managed by the previous version, preview and restore it with the uninstaller first, then install this version. Backups remain in the selected Codex home.
 
 ## How it works
 

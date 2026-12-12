@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v1.2.0 (unreleased)
+
+- Clarify decision criteria, specialist selection and recovery after repeated failures.
+- Prioritize bounded delegation, functional validation and concise evidence.
+- Recognize the GitHub merge service identity in the commit privacy audit.
 
 - Check named profile activation and role discovery with the integrated engine.
 - Discover the installed Windows desktop runtime and add Desktop setup guidance.

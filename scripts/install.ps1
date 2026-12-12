@@ -51,5 +51,5 @@ try {
     foreach ($relative in $script:Managed) {
         Write-DevFile (Join-Path $root $relative) $package[$relative] $records[$relative].before
     }
-    Write-Output 'Installed DevExpert-Codex v1.1.0. Use the devexpert-plus profile to activate its settings.'
+    Write-Output 'Installed DevExpert-Codex v1.2.0. Use the devexpert-plus profile to activate its settings.'
 } finally { if ($lock) { $lock.Dispose() } }

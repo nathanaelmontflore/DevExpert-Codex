@@ -23,6 +23,17 @@ try {
     Invoke-TestGit @('add', 'notes.md')
     Invoke-TestGit @('commit', '--no-gpg-sign', '-m', 'Initial fixture')
     & $scanner -Repository $root
+    $previousName = $env:GIT_COMMITTER_NAME
+    $previousEmail = $env:GIT_COMMITTER_EMAIL
+    try {
+        $env:GIT_COMMITTER_NAME = 'GitHub'
+        $env:GIT_COMMITTER_EMAIL = 'noreply' + [char]64 + 'github.com'
+        Invoke-TestGit @('commit', '--allow-empty', '--no-gpg-sign', '-m', 'Platform merge fixture')
+    } finally {
+        $env:GIT_COMMITTER_NAME = $previousName
+        $env:GIT_COMMITTER_EMAIL = $previousEmail
+    }
+    & $scanner -Repository $root
     $synthetic = 'gh' + 'p_' + ('x' * 30)
     [IO.File]::WriteAllText($item, $synthetic)
     Assert-Finding '*working file 1*'
